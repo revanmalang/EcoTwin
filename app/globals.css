@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@theme { --font-sans: "IBM Plex Sans", system-ui, sans-serif; }
+@layer base {
+  :root { color-scheme: dark; }
+  body { @apply bg-zinc-950 text-zinc-100 font-sans tabular-nums; }
+  button:not(:disabled), input[type="range"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+}
+@utility panel { @apply rounded-md border border-zinc-800 bg-zinc-900 p-3 sm:p-4; }
+@utility btn { @apply min-h-11 rounded border border-zinc-600 px-3 text-sm font-medium inline-flex items-center justify-center gap-2 hover:bg-zinc-800 active:translate-y-px disabled:opacity-40; }
+@utility hazard { background: repeating-linear-gradient(135deg, #fbbf24 0 8px, #18181b 8px 16px); }
