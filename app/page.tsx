@@ -1,47 +1,44 @@
 "use client";
-import { useEffect } from "react";
-import { useTwin } from "@/lib/store";
-import { power } from "@/lib/sim";
-import FactoryMap from "@/components/FactoryMap";
-import MachinePanel from "@/components/MachinePanel";
-import Simulator from "@/components/Simulator";
-import Advisor from "@/components/Advisor";
-import LoadChart from "@/components/LoadChart";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { TOLERANCE, useHr } from "@/lib/attendance";
+import Today from "@/components/Today";
+import Employees from "@/components/Employees";
+import Recap from "@/components/Recap";
+
+const TABS = ["Hari ini", "Karyawan", "Rekap"];
 
 export default function Page() {
-  const { machines, online, minute, tick, toggleOnline } = useTwin();
+  const [tab, setTab] = useState(TABS[0]);
+  const [now, setNow] = useState<Date | null>(null);
+  const [blocked, setBlocked] = useState(false);
   useEffect(() => {
-    const id = setInterval(tick, 1000);
+    try {
+      localStorage.setItem("cek", "1");
+      localStorage.removeItem("cek");
+    } catch {
+      setBlocked(true);
+    }
+    Promise.resolve(useHr.persist.rehydrate()).then(() => setNow(new Date()));
+    const id = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(id);
-  }, [tick]);
-  const stats = [
-    ["OEE rata-rata", `${(machines.reduce((a, m) => a + m.oee, 0) / machines.length).toFixed(1)}%`],
-    ["Daya saat ini", `${machines.reduce((a, m) => a + power(m), 0).toFixed(1)} kW`],
-    ["Energi terpakai", `${machines.reduce((a, m) => a + m.kwh, 0).toFixed(0)} kWh`],
-    ["Jam pabrik", `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}.${String(minute % 60).padStart(2, "0")}`],
-  ];
+  }, []);
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-3 sm:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">EcoTwin</h1>
-          <p className="text-sm text-zinc-300">Digital twin lantai produksi. Data sensor simulasi, 1 detik = 1 menit pabrik.</p>
-        </div>
-        <button className="btn" onClick={toggleOnline}>{online ? "Putus koneksi sensor" : "Sambungkan sensor"}</button>
+    <div className="mx-auto max-w-5xl space-y-4 p-3 sm:p-6">
+      <header>
+        <h1 className="text-3xl font-bold">Absensi Karyawan</h1>
+        <p className="text-sm text-zinc-300">{now?.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" })}</p>
+        <p className="mt-1 text-sm">Tambah karyawan, catat Masuk dan Pulang setiap hari, lalu unduh rekap bulanan.</p>
       </header>
-      {!online && <p role="alert" className="rounded border border-red-500 p-3 text-sm text-red-400">Koneksi sensor terputus. Angka berhenti di pembacaan terakhir. Tekan Sambungkan sensor.</p>}
-      <main className="space-y-4">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-y border-zinc-800 py-3 sm:grid-cols-4">
-          {stats.map(([k, v]) => <div key={k}><dt className="text-xs text-zinc-300">{k}</dt><dd className="text-2xl font-bold">{v}</dd></div>)}
-        </dl>
-        <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
-          <div className="min-w-0 lg:col-start-1"><FactoryMap /></div>
-          <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1"><MachinePanel /></div>
-          <div className="min-w-0 lg:col-start-1"><Advisor /></div>
-          <div className="min-w-0 lg:col-start-1"><LoadChart /></div>
-        </div>
-        <Simulator />
-      </main>
+      {blocked && <p role="alert" className="rounded border border-red-500 p-3 text-sm text-red-400">Browser memblokir penyimpanan. Data hilang saat halaman ditutup.</p>}
+      <nav className="flex flex-wrap gap-2" aria-label="Menu">
+        {TABS.map((t) => <button key={t} className={`btn ${tab === t ? "border-amber-400 bg-zinc-800 text-amber-300" : ""}`} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
+      </nav>
+      <main>{!now ? <p>Memuat data…</p> : tab === TABS[0] ? <Today now={now} /> : tab === TABS[1] ? <Employees /> : <Recap />}</main>
+      <footer className="space-y-1 text-xs text-zinc-400">
+        <p>Data tersimpan di browser perangkat ini saja dan belum memakai login. Terlambat dihitung setelah lewat {TOLERANCE} menit dari jam masuk.</p>
+        <Link href="/simulator" className="inline-flex min-h-11 items-center underline hover:text-zinc-100">Simulator lantai pabrik</Link>
+      </footer>
     </div>
   );
 }

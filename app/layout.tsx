@@ -5,8 +5,8 @@ import "@fontsource/ibm-plex-sans/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EcoTwin | Digital Twin Lantai Produksi",
-  description: "Simulator OEE, energi, biaya listrik, dan emisi karbon untuk lini manufaktur.",
+  title: "EcoTwin | Absensi Karyawan",
+  description: "Absensi, pemantauan harian, dan rekap bulanan karyawan.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
