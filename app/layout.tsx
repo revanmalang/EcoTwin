@@ -5,8 +5,8 @@ import "@fontsource/ibm-plex-sans/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EcoTwin | Absensi Karyawan",
-  description: "Absensi, pemantauan harian, dan rekap bulanan karyawan.",
+  title: "EcoTwin | Sistem HRD Manufaktur",
+  description: "Registrasi karyawan, absensi, cuti, lembur, penggajian, dan kontrak.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
