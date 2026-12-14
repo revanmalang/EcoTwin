@@ -107,6 +107,6 @@ export const useOps = create<State>()(
       receivePR: (pid) => { const p = get().prs.find((x) => x.id === pid)!; get().move(p.code, "Masuk", p.qty, "PR " + p.date); set((s) => ({ prs: s.prs.map((x) => (x.id === pid ? { ...x, status: "Diterima" } : x)) })); },
       reseed: () => set(seed()),
     }),
-    { name: "mfg-ops-v1", skipHydration: true },
+    { name: "mk-ops-v1", skipHydration: true },
   ),
 );

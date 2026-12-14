@@ -1,16 +1,15 @@
+import { Cell, xlsx } from "@/lib/xlsx";
+export const FIELD = "mt-1 block min-h-11 w-full rounded border border-neutral-500 bg-white px-3 text-base";
 import type { ReactNode } from "react";
 export const F = ({ l, children }: { l: string; children: ReactNode }) => <label className="block text-sm">{l}{children}</label>;
-export const TH = "px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-zinc-300";
+export const TH = "px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-neutral-600";
 export const TD = "px-3 py-2 text-sm";
 export const Wrap = ({ children }: { children: ReactNode }) => (
-  <div className="overflow-x-auto rounded-md border border-zinc-800 bg-zinc-900"><table className="w-full min-w-[720px] divide-y divide-zinc-800">{children}</table></div>
+  <div className="overflow-x-auto rounded-md border border-neutral-300 bg-white"><table className="w-full min-w-[720px] divide-y divide-neutral-200">{children}</table></div>
 );
 export const Stat = ({ l, v, s }: { l: string; v: ReactNode; s?: string }) => (
-  <div className="panel"><p className="text-xs text-zinc-300">{l}</p><p className="text-2xl font-bold text-amber-300">{v}</p>{s && <p className="text-xs text-zinc-400">{s}</p>}</div>
+  <div className="panel"><p className="text-xs text-neutral-600">{l}</p><p className="text-2xl font-bold text-black">{v}</p>{s && <p className="text-xs text-neutral-600">{s}</p>}</div>
 );
-export const Empty = ({ t }: { t: string }) => <p className="panel text-sm text-zinc-300">{t}</p>;
-export function csv(name: string, rows: (string | number)[][]) {
-  const b = new Blob(["\ufeff" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); URL.revokeObjectURL(a.href);
-}
-export const tone = (s: string) => s === "Hadir" || s === "Disetujui" ? "text-emerald-400" : s === "Terlambat" || s === "Menunggu" ? "text-amber-300" : s === "Alpa" || s === "Ditolak" ? "text-red-400" : "text-zinc-300";
+export const Empty = ({ t }: { t: string }) => <p className="panel text-sm text-neutral-600">{t}</p>;
+export const csv = (name: string, rows: Cell[][]) => xlsx(name, [{ name: "Data", rows }]);
+export const tone = (s: string) => s === "Hadir" || s === "Disetujui" ? "text-black" : s === "Terlambat" || s === "Menunggu" ? "text-black" : s === "Alpa" || s === "Ditolak" ? "font-bold underline" : "text-neutral-600";

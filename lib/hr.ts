@@ -67,7 +67,7 @@ function seed() {
       id: crypto.randomUUID(), nip: `MFG-${2018 + (i % 7)}-${String(i + 1).padStart(3, "0")}`, nik: "3573" + String(Math.floor(r() * 1e12)).padStart(12, "0"),
       name, dept, pos, type, join: dk(addDays(today, -(60 + Math.floor(r() * 1500)))), end: type === "Tetap" ? undefined : dk(addDays(today, type === "Magang" ? 50 : ends[i % 4])),
       salary: Math.round((4800000 + r() * 3200000 + (pos.includes("Supervisor") ? 3e6 : 0)) / 1e5) * 1e5, shift, phone: "08" + String(Math.floor(r() * 1e10)).padStart(10, "0"),
-      email: `${slug}@bajanusantara.example`, marital: i % 3 === 0 ? "K" : "TK", active: true, kpi: 60 + Math.floor(r() * 38), quota: 12,
+      email: `${slug}@mencarikerja.example`, marital: i % 3 === 0 ? "K" : "TK", active: true, kpi: 60 + Math.floor(r() * 38), quota: 12,
     };
   });
   const rq = (i: number, type: Req["type"], a: number, b: number, status: Req["status"], reason: string, hours = 0): Req => ({ id: crypto.randomUUID(), emp: emps[i].id, type, from: dk(addDays(today, a)), to: dk(addDays(today, b)), hours, reason, status });
@@ -161,6 +161,6 @@ export const useHr = create<State>()(
         setPaid: (keys, v) => { set((s) => ({ paid: { ...s.paid, ...Object.fromEntries(keys.map((k) => [k, v])) } })); log(`Status gaji ${v ? "dibayar" : "dibatalkan"} untuk ${keys.length} karyawan`); },
       };
     },
-    { name: "mfg-hr-v1", skipHydration: true },
+    { name: "mk-hr-v1", skipHydration: true },
   ),
 );

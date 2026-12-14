@@ -1,9 +1,12 @@
-# EcoTwin: Absensi Karyawan
+# PT Mencari Kerja Abadi
 
-- `/` absensi harian, data karyawan, rekap bulanan (unduh CSV).
+Sistem demo pabrik dengan 9 peran (lanjutan EcoTwin).
+
+- `/login` akun demo ada di tombol "Cek akun demo".
+- `/absensi` absensi versi lama.
 - `/simulator` simulator lantai pabrik.
 
-Data absensi tersimpan di localStorage browser. Belum ada database dan login.
+Data tersimpan di localStorage browser, tanpa server. Jangan isi data pribadi asli.
 
     npm install
     npm run dev

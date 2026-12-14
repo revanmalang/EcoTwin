@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { FIELD } from "@/lib/attendance";
 import { DEPTS, Emp, ROLES, Role, SHIFTS, Shift, User, useHr } from "@/lib/hr";
-import { Empty, F, TD, TH, Wrap } from "./ui";
+import { FIELD, Empty, F, TD, TH, Wrap } from "./ui";
 
 const BLANK = { name: "", nik: "", dept: DEPTS[0], pos: "", type: "Tetap" as Emp["type"], join: "", end: "", salary: "", shift: "Non-shift" as Shift, phone: "", email: "", marital: "TK" as Emp["marital"] };
 
@@ -38,10 +37,10 @@ function EmpForm({ edit, done }: { edit: Emp | null; done: () => void }) {
       <F l="Gaji pokok (Rp)"><input required type="number" step={50000} className={FIELD} value={f.salary} onChange={set("salary")} /></F>
       <F l="Status pajak"><select className={FIELD} value={f.marital} onChange={set("marital")}><option value="TK">TK/0 (lajang)</option><option value="K">K/0 (menikah)</option></select></F>
       <div className="space-y-2 sm:col-span-2 lg:col-span-3">
-        {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
-        {ok && <p role="status" className="text-sm text-emerald-400">{ok}</p>}
+        {err && <p role="alert" className="text-sm font-bold underline">{err}</p>}
+        {ok && <p role="status" className="text-sm text-black">{ok}</p>}
         <div className="flex flex-wrap gap-2">
-          <button className="btn border-amber-400 text-amber-300">{edit ? "Simpan perubahan" : "Daftarkan karyawan"}</button>
+          <button className="btn btn-primary">{edit ? "Simpan perubahan" : "Daftarkan karyawan"}</button>
           {edit && <button type="button" className="btn" onClick={done}>Batal</button>}
         </div>
       </div>
@@ -60,12 +59,12 @@ export default function Admin({ tab, go }: { tab: string; go: (t: string) => voi
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm">Cari nama, NIP, atau departemen<input className={FIELD} value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <p className="pb-3 text-sm text-zinc-300">{list.length} dari {emps.length} karyawan</p>
+          <p className="pb-3 text-sm text-neutral-600">{list.length} dari {emps.length} karyawan</p>
         </div>
         {!list.length ? <Empty t="Tidak ada karyawan yang cocok." /> : (
           <Wrap>
             <thead><tr>{["NIP", "Nama", "Departemen", "Jabatan", "Status", "Aktif", ""].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-neutral-200">
               {list.map((e) => (
                 <tr key={e.id} className={e.active ? "" : "opacity-60"}>
                   <td className={TD}>{e.nip}</td><td className={TD}>{e.name}</td><td className={TD}>{e.dept}</td><td className={TD}>{e.pos}</td><td className={TD}>{e.type}</td><td className={TD}>{e.active ? "Ya" : "Nonaktif"}</td>
@@ -95,12 +94,12 @@ export default function Admin({ tab, go }: { tab: string; go: (t: string) => voi
           <F l="Nama"><input required className={FIELD} value={nu.name} onChange={(e) => setNu({ ...nu, name: e.target.value })} /></F>
           <F l="Username"><input required pattern="[a-zA-Z0-9._-]+" className={FIELD} value={nu.username} onChange={(e) => setNu({ ...nu, username: e.target.value })} /></F>
           <F l="Kata sandi awal"><input required type="text" className={FIELD} value={nu.password} onChange={(e) => setNu({ ...nu, password: e.target.value })} /></F>
-          {msg && <p role="status" className="text-sm text-amber-300">{msg}</p>}
-          <button className="btn w-full border-amber-400 text-amber-300">Buat akun</button>
+          {msg && <p role="status" className="text-sm text-black">{msg}</p>}
+          <button className="btn w-full btn-primary">Buat akun</button>
         </form>
         <Wrap>
           <thead><tr>{["Nama", "Username", "Peran", "Status", ""].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-zinc-800">
+          <tbody className="divide-y divide-neutral-200">
             {users.map((u: User) => (
               <tr key={u.username}>
                 <td className={TD}>{u.name}</td><td className={TD}>{u.username}</td><td className={TD}>{ROLES[u.role]}</td><td className={TD}>{u.active ? "Aktif" : "Nonaktif"}</td>
@@ -119,7 +118,7 @@ export default function Admin({ tab, go }: { tab: string; go: (t: string) => voi
     <div className="space-y-3">
       <button className="btn" onBlur={() => setSure("")} onClick={() => (sure === "reset" ? (reseed(), setSure("")) : setSure("reset"))}>{sure === "reset" ? "Yakin? Semua data kembali ke demo" : "Reset ke data demo"}</button>
       {!logs.length ? <Empty t="Belum ada aktivitas tercatat." /> : (
-        <ul className="panel divide-y divide-zinc-800 text-sm">{logs.map((l, i) => <li key={i} className="flex flex-wrap gap-x-3 py-2"><span className="text-zinc-400">{l.t}</span><span className="font-medium">{l.who}</span><span>{l.msg}</span></li>)}</ul>
+        <ul className="panel divide-y divide-neutral-200 text-sm">{logs.map((l, i) => <li key={i} className="flex flex-wrap gap-x-3 py-2"><span className="text-neutral-600">{l.t}</span><span className="font-medium">{l.who}</span><span>{l.msg}</span></li>)}</ul>
       )}
     </div>
   );

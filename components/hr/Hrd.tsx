@@ -1,11 +1,10 @@
 "use client";
 import { Fragment, useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Bar, BarChart } from "recharts";
-import { FIELD } from "@/lib/attendance";
 import { DEPTS, Emp, Req, SHIFTS, Shift, addDays, clock, daysBetween, dk, isWork, payroll, rp, statusOf, useHr, worked, workdays } from "@/lib/hr";
-import { Empty, F, Stat, TD, TH, Wrap, csv, tone } from "./ui";
+import { FIELD, Empty, F, Stat, TD, TH, Wrap, csv, tone } from "./ui";
 
-const TIP = { contentStyle: { background: "#18181b", border: "1px solid #3f3f46" } };
+const TIP = { contentStyle: { background: "#ffffff", border: "1px solid #dddddd" } };
 const fmtH = (m: number) => `${Math.floor(m / 60)}j ${m % 60}m`;
 
 export default function Hrd({ tab }: { tab: string }) {
@@ -33,11 +32,11 @@ export default function Hrd({ tab }: { tab: string }) {
           <Stat l="Menunggu persetujuan" v={reqs.filter((r) => r.status === "Menunggu").length} /><Stat l="Kontrak habis ≤60 hari" v={expiring.length} />
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
-          <section className="panel"><h2 className="mb-2 font-bold">Kehadiran 10 hari kerja terakhir (%)</h2><div className="h-56"><ResponsiveContainer><LineChart data={rate}><CartesianGrid stroke="#3f3f46" /><XAxis dataKey="t" stroke="#a1a1aa" fontSize={12} /><YAxis domain={[0, 100]} stroke="#a1a1aa" fontSize={12} /><Tooltip {...TIP} /><Line dataKey="v" name="Hadir %" stroke="#fbbf24" strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer></div></section>
-          <section className="panel"><h2 className="mb-2 font-bold">Karyawan per departemen</h2><div className="h-56"><ResponsiveContainer><BarChart data={heads}><CartesianGrid stroke="#3f3f46" /><XAxis dataKey="d" stroke="#a1a1aa" fontSize={11} /><YAxis allowDecimals={false} stroke="#a1a1aa" fontSize={12} /><Tooltip {...TIP} /><Bar dataKey="n" name="Karyawan" fill="#fbbf24" /></BarChart></ResponsiveContainer></div></section>
+          <section className="panel"><h2 className="mb-2 font-bold">Kehadiran 10 hari kerja terakhir (%)</h2><div className="h-56"><ResponsiveContainer><LineChart data={rate}><CartesianGrid stroke="#dddddd" /><XAxis dataKey="t" stroke="#555555" fontSize={12} /><YAxis domain={[0, 100]} stroke="#555555" fontSize={12} /><Tooltip {...TIP} /><Line dataKey="v" name="Hadir %" stroke="#000000" strokeWidth={2} dot={false} /></LineChart></ResponsiveContainer></div></section>
+          <section className="panel"><h2 className="mb-2 font-bold">Karyawan per departemen</h2><div className="h-56"><ResponsiveContainer><BarChart data={heads}><CartesianGrid stroke="#dddddd" /><XAxis dataKey="d" stroke="#555555" fontSize={11} /><YAxis allowDecimals={false} stroke="#555555" fontSize={12} /><Tooltip {...TIP} /><Bar dataKey="n" name="Karyawan" fill="#000000" /></BarChart></ResponsiveContainer></div></section>
         </div>
         <section className="panel"><h2 className="mb-2 font-bold">Perlu tindakan</h2>
-          {!expiring.length && !reqs.some((r) => r.status === "Menunggu") ? <p className="text-sm text-zinc-300">Tidak ada yang tertunda.</p> : (
+          {!expiring.length && !reqs.some((r) => r.status === "Menunggu") ? <p className="text-sm text-neutral-600">Tidak ada yang tertunda.</p> : (
             <ul className="space-y-1 text-sm">
               {expiring.map((e) => <li key={e.id}>Kontrak {e.name} ({e.type}) berakhir {left(e)} hari lagi.</li>)}
               {reqs.filter((r) => r.status === "Menunggu").map((r) => <li key={r.id}>{byId[r.emp]?.name}: {r.type} {r.from} menunggu keputusan.</li>)}
@@ -59,15 +58,15 @@ export default function Hrd({ tab }: { tab: string }) {
         {!list.length ? <Empty t="Tidak ada karyawan yang cocok." /> : (
           <Wrap>
             <thead><tr>{["NIP", "Nama", "Departemen", "Jabatan", "Status", "Shift", ""].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-neutral-200">
               {list.map((e) => (
                 <Fragment key={e.id}>
                   <tr key={e.id}>
                     <td className={TD}>{e.nip}</td><td className={TD}>{e.name}</td><td className={TD}>{e.dept}</td><td className={TD}>{e.pos}</td><td className={TD}>{e.type}{e.active ? "" : " (nonaktif)"}</td>
-                    <td className={TD}><select aria-label={`Shift ${e.name}`} className="min-h-11 rounded border border-zinc-600 bg-zinc-950 px-2 text-sm" value={e.shift} onChange={(ev) => s.updEmp(e.id, { shift: ev.target.value as Shift })}>{Object.entries(SHIFTS).map(([k, v]) => <option key={k} value={k}>{k} ({v})</option>)}</select></td>
+                    <td className={TD}><select aria-label={`Shift ${e.name}`} className="min-h-11 rounded border border-neutral-500 bg-white px-2 text-sm" value={e.shift} onChange={(ev) => s.updEmp(e.id, { shift: ev.target.value as Shift })}>{Object.entries(SHIFTS).map(([k, v]) => <option key={k} value={k}>{k} ({v})</option>)}</select></td>
                     <td className={TD}><button className="btn" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? "" : e.id)}>Detail</button></td>
                   </tr>
-                  {open === e.id && <tr key={e.id + "d"}><td colSpan={7} className="bg-zinc-950 px-3 py-3 text-sm"><div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {open === e.id && <tr key={e.id + "d"}><td colSpan={7} className="bg-white px-3 py-3 text-sm"><div className="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
                     <p>NIK: {e.nik}</p><p>HP: {e.phone}</p><p>Email: {e.email}</p><p>Masuk: {e.join}</p><p>Akhir kontrak: {e.end ?? "Tidak ada"}</p><p>Gaji pokok: {rp(e.salary)}</p><p>Status pajak: {e.marital}/0</p><p>Saldo cuti: {saldo(e)} dari {e.quota} hari</p><p>Nilai KPI: {e.kpi}</p></div></td></tr>}
                 </Fragment>
               ))}
@@ -88,17 +87,17 @@ export default function Hrd({ tab }: { tab: string }) {
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-2">
-          {["Harian", "Rekap bulanan"].map((v) => <button key={v} className={`btn ${view === v ? "border-amber-400 text-amber-300" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
+          {["Harian", "Rekap bulanan"].map((v) => <button key={v} className={`btn ${view === v ? "btn-primary" : ""}`} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
           {view === "Harian" ? <F l="Tanggal"><input type="date" max={today} className={FIELD} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></F> : <>
             <F l="Bulan"><input type="month" max={today.slice(0, 7)} className={FIELD} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} /></F>
-            <button className="btn" onClick={() => csv(`rekap-absensi-${month}.csv`, [["NIP", "Nama", "Hadir", "Terlambat", "Alpa", "Cuti/Izin/Sakit", "Jam kerja"], ...rows.map((r) => [r.e.nip, r.e.name, r.Hadir, r.Terlambat, r.Alpa, r.Leave, fmtH(r.mnt)])])}>Unduh CSV</button></>}
+            <button className="btn" onClick={() => csv(`rekap-absensi-${month}.xlsx`, [["NIP", "Nama", "Hadir", "Terlambat", "Alpa", "Cuti/Izin/Sakit", "Jam kerja"], ...rows.map((r) => [r.e.nip, r.e.name, r.Hadir, r.Terlambat, r.Alpa, r.Leave, fmtH(r.mnt)])])}>Unduh Excel</button></>}
         </div>
         {view === "Harian" ? (!isWork(new Date(date)) ? <Empty t="Akhir pekan, tidak ada absensi reguler." /> : (
           <Wrap>
             <thead><tr>{["Nama", "Shift", "Masuk", "Pulang", "Keterangan", "Status", ""].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-neutral-200">
               {active.filter((e) => e.join <= date).map((e) => {
-                const r = att[date]?.[e.id], st = statusOf(e, r, date), inp = "min-h-11 rounded border border-zinc-600 bg-zinc-950 px-2 text-sm";
+                const r = att[date]?.[e.id], st = statusOf(e, r, date), inp = "min-h-11 rounded border border-neutral-500 bg-white px-2 text-sm";
                 return (
                   <tr key={e.id}>
                     <td className={TD}>{e.name}</td><td className={TD}>{e.shift}</td>
@@ -115,10 +114,10 @@ export default function Hrd({ tab }: { tab: string }) {
         )) : (
           <Wrap>
             <thead><tr>{["Nama", "Hadir", "Terlambat", "Alpa", "Cuti/Izin/Sakit", "Jam kerja"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-zinc-800">{rows.map((r) => <tr key={r.e.id}><td className={TD}>{r.e.name}</td><td className={TD}>{r.Hadir}</td><td className={TD}>{r.Terlambat}</td><td className={`${TD} ${r.Alpa ? "text-red-400" : ""}`}>{r.Alpa}</td><td className={TD}>{r.Leave}</td><td className={TD}>{fmtH(r.mnt)}</td></tr>)}</tbody>
+            <tbody className="divide-y divide-neutral-200">{rows.map((r) => <tr key={r.e.id}><td className={TD}>{r.e.name}</td><td className={TD}>{r.Hadir}</td><td className={TD}>{r.Terlambat}</td><td className={`${TD} ${r.Alpa ? "font-bold underline" : ""}`}>{r.Alpa}</td><td className={TD}>{r.Leave}</td><td className={TD}>{fmtH(r.mnt)}</td></tr>)}</tbody>
           </Wrap>
         )}
-        <p className="text-xs text-zinc-400">Terlambat dihitung lewat 10 menit dari jam masuk shift. Hari kerja tanpa catatan dihitung Alpa.</p>
+        <p className="text-xs text-neutral-600">Terlambat dihitung lewat 10 menit dari jam masuk shift. Hari kerja tanpa catatan dihitung Alpa.</p>
       </div>
     );
   }
@@ -140,23 +139,23 @@ export default function Hrd({ tab }: { tab: string }) {
           <F l={rf.type === "Lembur" ? "Tanggal" : "Mulai"}><input required type="date" className={FIELD} value={rf.from} onChange={(e) => setRf({ ...rf, from: e.target.value })} /></F>
           {rf.type === "Lembur" ? <F l="Jam lembur"><input required type="number" min={1} max={4} className={FIELD} value={rf.hours} onChange={(e) => setRf({ ...rf, hours: +e.target.value })} /></F> : <F l="Selesai"><input required type="date" className={FIELD} value={rf.to} onChange={(e) => setRf({ ...rf, to: e.target.value })} /></F>}
           <F l="Alasan"><input required className={FIELD} value={rf.reason} onChange={(e) => setRf({ ...rf, reason: e.target.value })} /></F>
-          {emp && rf.type === "Cuti" && <p className="text-xs text-zinc-300">Saldo cuti: {saldo(emp)} hari</p>}
-          {err && <p role="alert" className="text-sm text-red-400">{err}</p>}
-          <button className="btn w-full border-amber-400 text-amber-300">Ajukan</button>
+          {emp && rf.type === "Cuti" && <p className="text-xs text-neutral-600">Saldo cuti: {saldo(emp)} hari</p>}
+          {err && <p role="alert" className="text-sm font-bold underline">{err}</p>}
+          <button className="btn w-full btn-primary">Ajukan</button>
         </form>
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">{["Menunggu", "Disetujui", "Ditolak", "Semua"].map((f) => <button key={f} className={`btn ${filter === f ? "border-amber-400 text-amber-300" : ""}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div>
+          <div className="flex flex-wrap gap-2">{["Menunggu", "Disetujui", "Ditolak", "Semua"].map((f) => <button key={f} className={`btn ${filter === f ? "btn-primary" : ""}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div>
           {!list.length ? <Empty t="Tidak ada pengajuan pada filter ini." /> : (
             <ul className="space-y-2">
               {list.map((r) => (
                 <li key={r.id} className="panel space-y-2">
                   <div className="flex flex-wrap justify-between gap-2"><p className="font-medium">{byId[r.emp]?.name}: {r.type}{r.type === "Lembur" ? ` ${r.hours} jam` : ""}</p><p className={`text-sm font-medium ${tone(r.status)}`}>{r.status}</p></div>
-                  <p className="text-sm text-zinc-300">{r.from}{r.to !== r.from ? ` s.d. ${r.to}` : ""}. {r.reason}{r.note ? ` Catatan: ${r.note}` : ""}</p>
+                  <p className="text-sm text-neutral-600">{r.from}{r.to !== r.from ? ` s.d. ${r.to}` : ""}. {r.reason}{r.note ? ` Catatan: ${r.note}` : ""}</p>
                   {r.status === "Menunggu" && (
                     <div className="flex flex-wrap gap-2">
                       <input aria-label="Catatan keputusan" placeholder="Catatan (opsional)" className={`${FIELD} sm:w-64`} value={notes[r.id] ?? ""} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} />
-                      <button className="btn border-emerald-500 text-emerald-400" onClick={() => s.decide(r.id, "Disetujui", notes[r.id] ?? "")}>Setujui</button>
-                      <button className="btn border-red-500 text-red-400" onClick={() => s.decide(r.id, "Ditolak", notes[r.id] ?? "")}>Tolak</button>
+                      <button className="btn btn-primary" onClick={() => s.decide(r.id, "Disetujui", notes[r.id] ?? "")}>Setujui</button>
+                      <button className="btn" onClick={() => s.decide(r.id, "Ditolak", notes[r.id] ?? "")}>Tolak</button>
                     </div>
                   )}
                 </li>
@@ -177,21 +176,21 @@ export default function Hrd({ tab }: { tab: string }) {
         <div className="flex flex-wrap items-end gap-2">
           <F l="Periode"><input type="month" className={FIELD} value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} /></F>
           <button className="btn" disabled={!unpaid.length} onClick={() => s.setPaid(unpaid, true)}>Tandai semua dibayar</button>
-          <button className="btn" onClick={() => csv(`gaji-${month}.csv`, [["NIP", "Nama", "Pokok", "Tunjangan", "Uang makan", "Lembur", "Potongan alpa", "BPJS", "PPh21", "Bersih", "Status"], ...rows.map(({ e, p, key }) => [e.nip, e.name, p.basic, p.tunj, p.makan, p.lembur, p.potAlpa, p.bpjs, p.pph, p.net, s.paid[key] ? "Dibayar" : "Belum"].map((x) => (typeof x === "number" ? Math.round(x) : x)))])}>Unduh CSV</button>
+          <button className="btn" onClick={() => csv(`gaji-${month}.xlsx`, [["NIP", "Nama", "Pokok", "Tunjangan", "Uang makan", "Lembur", "Potongan alpa", "BPJS", "PPh21", "Bersih", "Status"], ...rows.map(({ e, p, key }) => [e.nip, e.name, p.basic, p.tunj, p.makan, p.lembur, p.potAlpa, p.bpjs, p.pph, p.net, s.paid[key] ? "Dibayar" : "Belum"].map((x) => (typeof x === "number" ? Math.round(x) : x)))])}>Unduh Excel</button>
         </div>
-        <p className="text-sm">Total gaji bersih {month}: <b className="text-amber-300">{rp(total)}</b> untuk {rows.length} karyawan.</p>
+        <p className="text-sm">Total gaji bersih {month}: <b className="text-black">{rp(total)}</b> untuk {rows.length} karyawan.</p>
         {!rows.length ? <Empty t="Belum ada karyawan pada periode ini." /> : (
           <Wrap>
             <thead><tr>{["Nama", "Pokok", "Tunj. 10%", "Makan", "Lembur", "Pot. alpa", "BPJS 4%", "PPh21*", "Bersih", ""].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-neutral-200">
               {rows.map(({ e, p, key }) => (
                 <tr key={key}><td className={TD}>{e.name}</td>{[p.basic, p.tunj, p.makan, p.lembur, p.potAlpa, p.bpjs, p.pph].map((v, i) => <td key={i} className={TD}>{rp(v)}</td>)}<td className={`${TD} font-bold`}>{rp(p.net)}</td>
-                  <td className={TD}><button className={`btn ${s.paid[key] ? "border-emerald-500 text-emerald-400" : ""}`} aria-pressed={!!s.paid[key]} onClick={() => s.setPaid([key], !s.paid[key])}>{s.paid[key] ? "Dibayar" : "Bayar"}</button></td></tr>
+                  <td className={TD}><button className={`btn ${s.paid[key] ? "btn-primary" : ""}`} aria-pressed={!!s.paid[key]} onClick={() => s.setPaid([key], !s.paid[key])}>{s.paid[key] ? "Dibayar" : "Bayar"}</button></td></tr>
               ))}
             </tbody>
           </Wrap>
         )}
-        <p className="text-xs text-zinc-400">*Estimasi sederhana: tunjangan 10% gaji pokok, makan Rp25.000 per hari hadir, lembur 1,5x (gaji/173), potongan alpa gaji/22 per hari, PPh21 5% di atas PTKP. Bukan perhitungan pajak resmi.</p>
+        <p className="text-xs text-neutral-600">*Estimasi sederhana: tunjangan 10% gaji pokok, makan Rp25.000 per hari hadir, lembur 1,5x (gaji/173), potongan alpa gaji/22 per hari, PPh21 5% di atas PTKP. Bukan perhitungan pajak resmi.</p>
       </div>
     );
   }
@@ -202,13 +201,13 @@ export default function Hrd({ tab }: { tab: string }) {
       <section className="space-y-2"><h2 className="font-bold">Kontrak dan magang</h2>
         {!cons.length ? <Empty t="Tidak ada karyawan kontrak." /> : cons.map((e) => { const d = left(e)!; return (
           <div key={e.id} className="panel flex flex-wrap items-center justify-between gap-2">
-            <div><p className="font-medium">{e.name}</p><p className={`text-sm ${d < 0 ? "text-red-400" : d <= 60 ? "text-amber-300" : "text-zinc-300"}`}>{e.type}, berakhir {e.end} ({d < 0 ? `lewat ${-d} hari` : `${d} hari lagi`})</p></div>
+            <div><p className="font-medium">{e.name}</p><p className={`text-sm ${d < 0 ? "font-bold underline" : d <= 60 ? "text-black" : "text-neutral-600"}`}>{e.type}, berakhir {e.end} ({d < 0 ? `lewat ${-d} hari` : `${d} hari lagi`})</p></div>
             <div className="flex gap-2"><button className="btn" onClick={() => s.updEmp(e.id, { end: dk(addDays(new Date(e.end!), 182)) })}>Perpanjang 6 bulan</button>{e.type === "Kontrak" && <button className="btn" onClick={() => s.updEmp(e.id, { type: "Tetap", end: undefined })}>Angkat tetap</button>}</div>
           </div>); })}
       </section>
       <section className="space-y-2"><h2 className="font-bold">Penilaian kinerja (KPI)</h2>
         <Wrap><thead><tr>{["Nama", "Dept", "Nilai", "Predikat"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-zinc-800">{active.map((e) => <tr key={e.id}><td className={TD}>{e.name}</td><td className={TD}>{e.dept}</td><td className={TD}><input aria-label={`KPI ${e.name}`} type="number" min={0} max={100} className="min-h-11 w-20 rounded border border-zinc-600 bg-zinc-950 px-2 text-sm" value={e.kpi} onChange={(v) => s.updEmp(e.id, { kpi: Math.max(0, Math.min(100, +v.target.value || 0)) })} /></td><td className={TD}>{e.kpi >= 90 ? "Sangat baik" : e.kpi >= 75 ? "Baik" : e.kpi >= 60 ? "Cukup" : "Perlu pembinaan"}</td></tr>)}</tbody></Wrap>
+          <tbody className="divide-y divide-neutral-200">{active.map((e) => <tr key={e.id}><td className={TD}>{e.name}</td><td className={TD}>{e.dept}</td><td className={TD}><input aria-label={`KPI ${e.name}`} type="number" min={0} max={100} className="min-h-11 w-20 rounded border border-neutral-500 bg-white px-2 text-sm" value={e.kpi} onChange={(v) => s.updEmp(e.id, { kpi: Math.max(0, Math.min(100, +v.target.value || 0)) })} /></td><td className={TD}>{e.kpi >= 90 ? "Sangat baik" : e.kpi >= 75 ? "Baik" : e.kpi >= 60 ? "Cukup" : "Perlu pembinaan"}</td></tr>)}</tbody></Wrap>
       </section>
     </div>
   );
